@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rückschlagspiele – Vom Square- zum Spikeball</title>
+  <style>
+    :root {
+      --primary: #e8540a;
+      --primary-dark: #c44208;
+      --secondary: #1a3a5c;
+      --accent: #f5a623;
+      --light: #f9f6f2;
+      --card-bg: #ffffff;
+      --text: #2c2c2c;
+      --text-light: #666;
+      --border: #e0d8d0;
+      --green: #2d7a4f;
+      --green-light: #e8f5ee;
+      --blue-light: #e8f0f8;
+      --orange-light: #fff3e8;
+      --shadow: 0 2px 12px rgba(0,0,0,0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--light);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    /* ---- HEADER ---- */
+    header {
+      background: linear-gradient(135deg, var(--secondary) 0%, #0f2540 60%, var(--primary-dark) 100%);
+      color: #fff;
+      padding: 48px 32px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3Ccircle cx='30' cy='30' r='10'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+      pointer-events: none;
+    }
+    header h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+      position: relative;
+    }
+    header .subtitle {
+      font-size: 1.1rem;
+      opacity: 0.85;
+      position: relative;
+    }
+    header .badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-top: 14px;
+      letter-spacing: 0.5px;
+      position: relative;
+    }
+
+    /* ---- NAV ---- */
+    nav {
+      background: var(--secondary);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2px;
+      padding: 0 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    nav a {
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+      padding: 13px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: color 0.2s, background 0.2s;
+      border-bottom: 3px solid transparent;
+    }
+    nav a:hover {
+      color: #fff;
+      background: rgba(255,255,255,0.08);
+      border-bottom-color: var(--primary);
+    }
+
+    /* ---- MAIN ---- */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px 64px;
+    }
+
+    /* ---- SECTIONS ---- */
+    section {
+      margin-bottom: 52px;
+      scroll-margin-top: 60px;
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 12px;
+    }
+    .section-title .icon {
+      width: 44px; height: 44px;
+      background: var(--primary);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .section-title h2 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--secondary);
+    }
+
+    /* ---- CARDS ---- */
+    .card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      border-left: 5px solid var(--primary);
+    }
+    .card.green  { border-left-color: var(--green); }
+    .card.blue   { border-left-color: var(--secondary); }
+    .card.accent { border-left-color: var(--accent); }
+
+    .card h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 10px;
+    }
+    .card h4 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin: 14px 0 6px;
+    }
+    .card p { margin-bottom: 8px; }
+    .card ul {
+      margin: 6px 0 0 18px;
+    }
+    .card ul li { margin-bottom: 4px; }
+
+    /* ---- GRID ---- */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    @media (max-width: 800px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* ---- UNIT STEPS ---- */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+    }
+    .steps::before {
+      content: '';
+      position: absolute;
+      left: 22px; top: 0; bottom: 0;
+      width: 3px;
+      background: linear-gradient(to bottom, var(--primary), var(--secondary));
+      border-radius: 2px;
+    }
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      padding: 18px 0;
+      position: relative;
+    }
+    .step-num {
+      width: 46px; height: 46px;
+      min-width: 46px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.1rem;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 0 0 4px var(--light);
+    }
+    .step-body h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 4px;
+    }
+
+    /* ---- VARIATION PILL ---- */
+    .var-block {
+      background: var(--orange-light);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-top: 12px;
+    }
+    .var-block strong {
+      color: var(--primary-dark);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .var-block ul {
+      margin: 6px 0 0 16px;
+    }
+
+    /* ---- TECHNIQUE TAGS ---- */
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .tag {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .tag.red    { background: #fde8e0; color: var(--primary-dark); }
+    .tag.blue   { background: var(--blue-light); color: var(--secondary); }
+    .tag.green  { background: var(--green-light); color: var(--green); }
+    .tag.yellow { background: #fef9e0; color: #8a6c00; }
+
+    /* ---- VIDEO CARDS ---- */
+    .video-card {
+      background: var(--secondary);
+      color: #fff;
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: var(--shadow);
+    }
+    .video-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    .video-card .play-btn {
+      width: 56px; height: 56px;
+      min-width: 56px;
+      background: var(--primary);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+    }
+    .video-card .info h4 { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+    .video-card .info p  { font-size: 0.85rem; opacity: 0.75; }
+
+    /* ---- TACTICS ---- */
+    .tactics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 700px) { .tactics-grid { grid-template-columns: 1fr; } }
+
+    .tactic-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .tactic-header {
+      padding: 16px 22px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fff;
+    }
+    .tactic-header.attack  { background: linear-gradient(90deg, #c44208, #e8540a); }
+    .tactic-header.defense { background: linear-gradient(90deg, #1a3a5c, #2a5a8c); }
+    .tactic-body { padding: 18px 22px; }
+    .tactic-body ul { margin-left: 18px; }
+    .tactic-body ul li { margin-bottom: 5px; }
+    .tactic-body ul li ul { margin-top: 3px; }
+
+    /* ---- RULES BOX ---- */
+    .rules-box {
+      background: var(--green-light);
+      border: 2px solid var(--green);
+      border-radius: 14px;
+      padding: 22px 28px;
+    }
+    .rules-box h3 { color: var(--green); margin-bottom: 12px; font-size: 1.1rem; }
+    .rules-box ul { margin-left: 20px; }
+    .rules-box ul li { margin-bottom: 5px; }
+
+    /* ---- TOURNAMENT ---- */
+    .tournament-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 700px) { .tournament-grid { grid-template-columns: 1fr; } }
+    .t-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .t-card .t-icon { font-size: 2rem; margin-bottom: 8px; }
+    .t-card h4 { font-size: 1rem; font-weight: 700; color: var(--secondary); margin-bottom: 8px; }
+
+    /* ---- LEHRPLAN ---- */
+    .lehrplan-item {
+      background: var(--blue-light);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+      border-left: 4px solid var(--secondary);
+      font-style: italic;
+      color: var(--secondary);
+    }
+
+    /* ---- APP LINK ---- */
+    .app-card {
+      background: var(--secondary);
+      color: #fff;
+      border-radius: 14px;
+      padding: 22px 28px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .app-card .app-icon { font-size: 2.5rem; }
+    .app-card h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; }
+    .app-card p { font-size: 0.9rem; opacity: 0.8; }
+
+    /* ---- FOOTER ---- */
+    footer {
+      background: var(--secondary);
+      color: rgba(255,255,255,0.7);
+      text-align: center;
+      padding: 24px;
+      font-size: 0.85rem;
+    }
+    footer strong { color: #fff; }
+
+    /* ---- INFO BOX ---- */
+    .info-box {
+      background: var(--orange-light);
+      border-radius: 10px;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      margin-bottom: 16px;
+    }
+    .info-box strong { color: var(--primary-dark); }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <h1>🏐 Rückschlagspiele</h1>
+  <p class="subtitle">Vom Square- zum Spikeball — Unterrichtseinheit für den Sportunterricht</p>
+  <span class="badge">FS Sport · Fachbetreuung 2026</span>
+</header>
+
+<!-- NAV -->
+<nav>
+  <a href="#uberblick">Überblick</a>
+  <a href="#aufwaermen">Aufwärmen</a>
+  <a href="#hinführung">Hinführung</a>
+  <a href="#technik">Technik</a>
+  <a href="#taktik">Taktik</a>
+  <a href="#spiele">Spielformen</a>
+  <a href="#turnier">Turnier</a>
+  <a href="#lehrplan">Lehrplan</a>
+</nav>
+
+<main>
+
+  <!-- ===== ÜBERBLICK ===== -->
+  <section id="uberblick">
+    <div class="section-title">
+      <div class="icon">📋</div>
+      <h2>Überblick der Einheit</h2>
+    </div>
+
+    <div class="info-box">
+      <strong>Ziel:</strong> Schrittweise Hinführung von einfachen Rückschlagspielen (Square, Streetracket) bis hin zu Spikeball — einem modernen, alternativen Rückschlagspiel für den Schulunterricht.
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h3>Hinführung &amp; Regeln</h3>
+          <p>Erstkontakt mit dem Ball, grundlegende Bewegungsaufgaben, Regeln erarbeiten oder erklären.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h3>Technik (Stationenarbeit)</h3>
+          <p>Erlernen der grundlegenden Techniken: Passen, Ball hochhalten, Angriff &amp; Abwehr an Stationen.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h3>Taktik (Stammexpertengruppen)</h3>
+          <p>Offensive und defensive Strategien erarbeiten, mit Videomaterial vertiefen.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h3>Turnier &amp; (Bewertung)</h3>
+          <p>Anwendung aller Inhalte im Wettkampf. Optional: Notengebung in Technik, Taktik und Regelkunde.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== AUFWÄRMEN ===== -->
+  <section id="aufwaermen">
+    <div class="section-title">
+      <div class="icon">🔥</div>
+      <h2>Aufwärmen</h2>
+    </div>
+
+    <div class="grid-2">
+      <div class="card green">
+        <h3>🏃 Partner umkreisen</h3>
+        <p>Ein Partner steht still, der andere umkreist ihn. Wechsel auf Signal. Dient der Aktivierung und fördert Orientierungsfähigkeit.</p>
+        <p><em>Gut geeignet als Einstiegserwärmung zu Beginn der Einheit.</em></p>
+      </div>
+
+      <div class="card green">
+        <h3>⭕ Mit Reifen</h3>
+        <ul>
+          <li><strong>Reifen-Leiter</strong> – Ausdauer &amp; Koordination</li>
+          <li><strong>Partnerarbeit</strong> – 2 Schüler, 1 Reifen (Kraft &amp; Ausdauer)</li>
+          <li><strong>Einzelarbeit</strong> – 1 Reifen pro Schüler (Koordination, Kraft, Ausdauer)</li>
+        </ul>
+      </div>
+
+      <div class="card accent">
+        <h3>🎯 Geschicklichkeitsübungen mit Tennisbällen</h3>
+        <p>Verschiedene Einzelübungen zur Ballgewöhnung: Ball rollen, prellen, fangen, koordinierte Bewegungen mit dem Tennisball.</p>
+      </div>
+
+      <div class="card accent">
+        <h3>🏀 Monster-Spikeball</h3>
+        <p>Gespielt mit <strong>Matte &amp; Gymnastikreifen</strong> als vergrößertes Spikeball-Netz. Ideale, motivierende Einführung in die Spielidee.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== HINFÜHRUNG ===== -->
+  <section id="hinführung">
+    <div class="section-title">
+      <div class="icon">🌱</div>
+      <h2>Hinführung &amp; Regeln</h2>
+    </div>
+
+    <p style="margin-bottom:20px; color:var(--text-light);">Alle Übungen zunächst mit <strong>Softball</strong> (und Gymnastikreifen). Differenzierung durch kleinere/größere Bälle.</p>
+
+    <div class="grid-3">
+      <div class="card">
+        <h3>👤 Einzelarbeit</h3>
+        <ul>
+          <li>Ball hochhalten ohne Vorgabe</li>
+          <li>Nur mit der starken Hand</li>
+          <li>Nur mit der schwachen Hand</li>
+          <li>Mit Zusatzaufgaben</li>
+          <li>Wettkampf: Wer schafft die meisten Ballkontakte?</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>👥 Partnerarbeit</h3>
+        <ul>
+          <li>Ball gemeinsam hochhalten</li>
+          <li>Starke Hand / schwache Hand</li>
+          <li>Wettkampf: längste Serie zu zweit</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>👨‍👩‍👧‍👦 4er-Gruppen</h3>
+        <ul>
+          <li>Ball gemeinsam in der Luft halten</li>
+          <li>Jeder Spieler nur <strong>1 Kontakt</strong></li>
+          <li>Jeder 3. Ball über den Boden zu Mitspielern</li>
+          <li>Jeder 3. Ball über Gymnastikreifen am Boden</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin: 28px 0 14px; color:var(--secondary); font-size:1.15rem;">⚖️ Regeln erarbeiten oder erklären</h3>
+    <div class="grid-2">
+      <div class="card blue">
+        <h3>Option 1: Regeln erarbeiten</h3>
+        <p>Schüler erarbeiten die Regeln selbstständig in Gruppenarbeit anhand von Videosequenzen:</p>
+        <ul>
+          <li>Wie viele Berührungen sind erlaubt?</li>
+          <li>Wie funktionieren die Teams?</li>
+          <li>Was ist die Spielidee?</li>
+          <li>Was sind Fehler?</li>
+        </ul>
+        <p style="margin-top:10px;"><em>Anschließend gemeinsam sammeln und besprechen.</em></p>
+      </div>
+
+      <div class="rules-box">
+        <h3>Option 2: Regeln erklären</h3>
+        <p style="margin-bottom:12px;">Lehrer oder ausgewählte Experten erklären die Grundregeln direkt.</p>
+        <p><strong>Grundregeln Spikeball:</strong></p>
+        <ul>
+          <li>2 gegen 2 (Teams)</li>
+          <li>Jedes Team hat max. <strong>3 Ballkontakte</strong>, bevor der Ball aufs Netz gespielt wird</li>
+          <li>Der Ball muss sauber vom Netz abprallen</li>
+          <li>Punkt bei Fehler des Gegners</li>
+          <li>Aufschlag: Ball in Netz spielen, Gegner muss reagieren</li>
+          <li>Kein festes Spielfeld – 360° um das Netz</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TECHNIK ===== -->
+  <section id="technik">
+    <div class="section-title">
+      <div class="icon">🤚</div>
+      <h2>Technik – Stationenarbeit</h2>
+    </div>
+
+    <div class="card blue" style="margin-bottom:28px;">
+      <h3>Technikmerkmale</h3>
+      <p>Die korrekte Grundtechnik bildet die Basis für alle weiteren Lernschritte:</p>
+      <div class="tag-list">
+        <span class="tag red">Mit einer Hand spielen</span>
+        <span class="tag blue">Treffpunkt: Handfläche (flache Hand)</span>
+        <span class="tag green">Gleichmäßige Bewegung aus ganzem Arm / Körper</span>
+        <span class="tag yellow">Treffpunkte: vor / neben / über Körper</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+
+      <!-- Station 1 -->
+      <div class="card">
+        <h3>📍 Station 1: Passen I – Gegen die Wand</h3>
+        <p>Stelle dich vor eine Wand und spiele den Ball mit <strong>einer Hand</strong> immer wieder gegen die Wand. Der Ball darf nicht auf den Boden fallen.</p>
+        <div class="var-block">
+          <strong>Variationen:</strong>
+          <ul>
+            <li>a) Verändere den Abstand zur Wand</li>
+            <li>b) Nach 15 gelungenen Pässen am Stück: anderen Ball nehmen</li>
+            <li>c) Nur mit der schwachen Hand spielen</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Station 2 -->
+      <div class="card">
+        <h3>📍 Station 2: Passen II – Ball hochhalten</h3>
+        <p>Spielt euch in einer <strong>3er-Gruppe</strong> den Ball zu. Der Ball soll nicht auf den Boden fallen.</p>
+        <div class="var-block">
+          <strong>Variationen:</strong>
+          <ul>
+            <li>a) Verändert die Abstände zueinander</li>
+            <li>b) Nach 15 gelungenen Pässen: anderen Ball nehmen (groß → klein)</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Station 3 -->
+      <div class="card">
+        <h3>📍 Station 3: Passen III – Passen &amp; Laufen</h3>
+        <p>Drei Spieler stehen sich gegenüber: A spielt zu B und läuft hinter B her; B spielt zu C und läuft hinter C; C spielt zu A und läuft hinter A.</p>
+        <div style="text-align:center; margin: 14px 0;">
+          <svg viewBox="0 0 260 90" width="100%" style="max-width:280px;" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="30" cy="45" r="16" fill="#1a3a5c"/>
+            <text x="30" y="50" text-anchor="middle" fill="white" font-size="12" font-weight="bold">A</text>
+            <circle cx="130" cy="45" r="16" fill="#e8540a"/>
+            <text x="130" y="50" text-anchor="middle" fill="white" font-size="12" font-weight="bold">B</text>
+            <circle cx="230" cy="45" r="16" fill="#2d7a4f"/>
+            <text x="230" y="50" text-anchor="middle" fill="white" font-size="12" font-weight="bold">C</text>
+            <path d="M 47 40 L 113 40" stroke="#e8540a" stroke-width="2" marker-end="url(#arr)" fill="none"/>
+            <path d="M 147 50 L 213 50" stroke="#2d7a4f" stroke-width="2" marker-end="url(#arr2)" fill="none"/>
+            <path d="M 213 58 Q 130 85 47 58" stroke="#1a3a5c" stroke-width="2" marker-end="url(#arr3)" fill="none" stroke-dasharray="5,3"/>
+            <defs>
+              <marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 Z" fill="#e8540a"/>
+              </marker>
+              <marker id="arr2" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 Z" fill="#2d7a4f"/>
+              </marker>
+              <marker id="arr3" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 Z" fill="#1a3a5c"/>
+              </marker>
+            </defs>
+          </svg>
+        </div>
+        <div class="var-block">
+          <strong>Variationen:</strong>
+          <ul>
+            <li>a) Jeder spielt sich den Ball einmal selbst hoch</li>
+            <li>b) Nur mit der schwachen Hand spielen</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Station 4 -->
+      <div class="card">
+        <h3>📍 Station 4: Angriff &amp; Abwehr</h3>
+        <p>Drei Spieler stehen um das Netz: <strong>A wirft</strong> den Ball sauber in Richtung Netz. <strong>B spielt einen Angriffsball</strong> auf das Netz. <strong>C wehrt</strong> den Ball zu A ab. A fängt den Ball. Nach <strong>5 Wiederholungen</strong> werden die Rollen getauscht.</p>
+        <div style="text-align:center; margin: 14px 0;">
+          <svg viewBox="0 0 200 140" width="100%" style="max-width:220px;" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="100" cy="70" r="28" fill="none" stroke="#ccc" stroke-width="3" stroke-dasharray="6,4"/>
+            <circle cx="100" cy="70" r="10" fill="#f5a623" opacity="0.5"/>
+            <text x="100" y="75" text-anchor="middle" fill="#c44208" font-size="10" font-weight="bold">NETZ</text>
+            <circle cx="100" cy="125" r="14" fill="#1a3a5c"/>
+            <text x="100" y="130" text-anchor="middle" fill="white" font-size="11" font-weight="bold">A</text>
+            <circle cx="30" cy="55" r="14" fill="#e8540a"/>
+            <text x="30" y="60" text-anchor="middle" fill="white" font-size="11" font-weight="bold">B</text>
+            <circle cx="170" cy="55" r="14" fill="#2d7a4f"/>
+            <text x="170" y="60" text-anchor="middle" fill="white" font-size="11" font-weight="bold">C</text>
+            <path d="M 100 111 Q 60 90 44 66" stroke="#1a3a5c" stroke-width="1.5" fill="none" marker-end="url(#a1)"/>
+            <path d="M 43 53 L 86 65" stroke="#e8540a" stroke-width="1.5" fill="none" marker-end="url(#a2)"/>
+            <path d="M 114 65 L 157 58" stroke="#2d7a4f" stroke-width="1.5" fill="none" marker-end="url(#a3)"/>
+            <path d="M 156 66 Q 140 100 114 116" stroke="#999" stroke-width="1.5" fill="none" stroke-dasharray="4,3" marker-end="url(#a4)"/>
+            <defs>
+              <marker id="a1" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 Z" fill="#1a3a5c"/></marker>
+              <marker id="a2" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 Z" fill="#e8540a"/></marker>
+              <marker id="a3" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 Z" fill="#2d7a4f"/></marker>
+              <marker id="a4" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 Z" fill="#999"/></marker>
+            </defs>
+          </svg>
+        </div>
+        <div class="var-block">
+          <strong>Variationen:</strong>
+          <ul>
+            <li>a) Angreifer wechselt ab: <strong>Power Shot</strong> (fester Schlag) und <strong>Drop Shot</strong> (kurzer Ball)</li>
+            <li>b) Ball wird nicht gefangen, sondern sofort wieder zum abwehrenden Spieler für einen Angriffsschlag gespielt</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TAKTIK ===== -->
+  <section id="taktik">
+    <div class="section-title">
+      <div class="icon">🧠</div>
+      <h2>Taktik – Stammexpertengruppen</h2>
+    </div>
+
+    <p style="margin-bottom:20px; color:var(--text-light);">Die Schüler erarbeiten in <strong>Stammexpertengruppen</strong> je einen Taktikbereich (Angriff oder Abwehr) anhand von Videosequenzen und bereiten ihn für die Gruppe auf.</p>
+
+    <div class="grid-2" style="margin-bottom:28px;">
+      <a href="https://youtu.be/0WvbyeMyOas?si=2Q9ejxEDDq95prFb" target="_blank" class="video-card">
+        <div class="play-btn">▶</div>
+        <div class="info">
+          <h4>Offensive Strategies</h4>
+          <p>Angriffsstrategien im Spikeball · Segment: 0:00–2:02</p>
+          <p style="margin-top:4px; font-size:0.78rem; opacity:0.6;">youtu.be/0WvbyeMyOas</p>
+        </div>
+      </a>
+      <a href="https://youtu.be/8YMIsh4ir3k?si=VCmC1btGCc0UuZzk" target="_blank" class="video-card">
+        <div class="play-btn">▶</div>
+        <div class="info">
+          <h4>Defensive Strategies</h4>
+          <p>Abwehrstrategien im Spikeball · Segment: 0:00–1:33</p>
+          <p style="margin-top:4px; font-size:0.78rem; opacity:0.6;">youtu.be/8YMIsh4ir3k</p>
+        </div>
+      </a>
+    </div>
+
+    <div class="tactics-grid">
+      <div class="tactic-card">
+        <div class="tactic-header attack">⚔️ 1. Angriff (Offense)</div>
+        <div class="tactic-body">
+          <h4>Schlagvielfalt</h4>
+          <ul>
+            <li><strong>Drop Shot</strong> – kurzer, überraschender Ball knapp ans Netz</li>
+            <li><strong>Power Shot</strong> – fester, zielgerichteter Schlag</li>
+          </ul>
+          <h4>Wahrnehmung (Awareness)</h4>
+          <ul>
+            <li>Welcher Schlag ist möglich / sinnvoll?</li>
+            <li>Eigener Pass an Mitspieler</li>
+            <li>Eigene Position</li>
+            <li>Position der Gegner</li>
+          </ul>
+          <h4>Weitere Elemente</h4>
+          <ul>
+            <li><strong>Deception / Finte</strong> – Gegner täuschen</li>
+            <li><strong>Ball Control</strong> – präzise Ballkontrolle als Grundlage</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tactic-card">
+        <div class="tactic-header defense">🛡️ 2. Abwehr (Defense)</div>
+        <div class="tactic-body">
+          <h4>Antizipation</h4>
+          <ul>
+            <li>Welchen Schlag spielt der Gegner? (Pass / Hit / Drop)</li>
+            <li>Körperposition des Angreifers lesen</li>
+            <li>Position des Angreifers auf dem Spielfeld</li>
+            <li>Welcher Kontakt ist es? (1. / 2. / 3. Kontakt)</li>
+          </ul>
+          <h4>Positioning</h4>
+          <ul>
+            <li>Nah am Netz vs. weit weg vom Netz</li>
+            <li>Optimale Position <em>um</em> das Netz</li>
+            <li>Abstimmung mit dem Mitspieler</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SPIELFORMEN ===== -->
+  <section id="spiele">
+    <div class="section-title">
+      <div class="icon">🎮</div>
+      <h2>Spiel- und Übungsformen</h2>
+    </div>
+
+    <div class="grid-2">
+
+      <div class="card">
+        <h3>🎾 Ball hochhalten – kognitiv verknüpft</h3>
+        <p>Ball hochhalten und dabei kognitive Aufgaben lösen:</p>
+        <ul>
+          <li><strong>Sätze bilden:</strong> Beim Tippen des Balls einen Satz sprechen</li>
+          <li><strong>Zählen:</strong> Vorwärts, rückwärts, in Schritten</li>
+          <li><strong>Wörter-Kette:</strong> Partner nimmt letzten Buchstaben als Anfangsbuchstaben seines nächsten Wortes</li>
+        </ul>
+        <p style="margin-top:10px; color:var(--text-light); font-size:0.9rem;"><em>Fördert gleichzeitig Motorik und kognitive Aufmerksamkeit.</em></p>
+      </div>
+
+      <div class="card green">
+        <h3>🏐 Spikeball – Grundspiel 2 vs. 2</h3>
+        <ul>
+          <li>2 Teams à 2 Spieler um ein rundes Netz</li>
+          <li>Jedes Team hat max. 3 Ballkontakte</li>
+          <li>Ziel: Ball so aufs Netz spielen, dass der Gegner nicht mehr reagieren kann</li>
+          <li>Kein festes Spielfeld – 360° frei</li>
+          <li>Gespielt wird auf Punkte (bis 7 oder bis 11)</li>
+        </ul>
+      </div>
+
+      <div class="card accent">
+        <h3>🎯 Streetracket</h3>
+        <p>Modernes Rückschlagspiel mit speziellen Schlägern, gespielt ohne Netz direkt in der Turnhalle. Einfache Regeln, hohe Spielintensität.</p>
+        <p style="margin-top:10px;"><strong>App-Unterstützung verfügbar:</strong></p>
+        <ul>
+          <li>📱 Apple App Store</li>
+          <li>🤖 Google Play Store</li>
+        </ul>
+        <p style="margin-top:8px; font-size:0.85rem; color:var(--text-light);">QR-Codes in den Unterrichtsmaterialien vorhanden.</p>
+      </div>
+
+      <div class="card blue">
+        <h3>🔄 Stationenspiele in der Halle</h3>
+        <ul>
+          <li>Verschiedene Rückschlagspiele gleichzeitig: Streetracket, Square, Spikeball</li>
+          <li>Rotation zwischen Stationen nach Zeit oder Punkten</li>
+          <li>Ermöglicht differenziertes Üben mit kleinen Gruppen</li>
+          <li>Förderung von Eigenverantwortung und selbstständigem Lernen</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== TURNIER ===== -->
+  <section id="turnier">
+    <div class="section-title">
+      <div class="icon">🏆</div>
+      <h2>Turnier &amp; Bewertung</h2>
+    </div>
+
+    <div class="tournament-grid" style="margin-bottom:24px;">
+      <div class="t-card">
+        <div class="t-icon">🎯</div>
+        <h4>Spielmodus</h4>
+        <p>Spiel bis <strong>7 Punkte</strong> (alternativ bis 11). Direkter Punktgewinn.</p>
+      </div>
+      <div class="t-card">
+        <div class="t-icon">🔄</div>
+        <h4>Partnerwechsel</h4>
+        <p>Nie der gleiche Partner zweimal. Nie die gleichen 4 Spieler an einem Netz.</p>
+      </div>
+      <div class="t-card">
+        <div class="t-icon">📝</div>
+        <h4>Bewertungsbereiche</h4>
+        <p>Optional: Noten in <strong>Technik</strong>, <strong>Taktik</strong> und <strong>Regelkunde</strong>.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📐 Bei nicht passender Schülerzahl</h3>
+      <div class="grid-3" style="margin-top:12px;">
+        <div style="background:var(--blue-light); padding:14px; border-radius:10px;">
+          <strong>1 Schüler zu viel</strong>
+          <ul style="margin-top:8px; margin-left:16px;">
+            <li>Pausenregelung</li>
+            <li>Regelmäßig bei 4er-Gruppe durchtauschen</li>
+            <li>1 vs. 1 gegen Lehrkraft (jeder hat immer 3 Kontakte)</li>
+          </ul>
+        </div>
+        <div style="background:var(--orange-light); padding:14px; border-radius:10px;">
+          <strong>2 Schüler zu viel</strong>
+          <ul style="margin-top:8px; margin-left:16px;">
+            <li>1 vs. 1 spielen lassen</li>
+          </ul>
+        </div>
+        <div style="background:var(--green-light); padding:14px; border-radius:10px;">
+          <strong>3 Schüler zu viel</strong>
+          <ul style="margin-top:8px; margin-left:16px;">
+            <li>1 vs. 2 (Einzelspieler hat 3 Kontakte)</li>
+            <li>2 vs. 2 mit Lehrkraft</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== LEHRPLAN ===== -->
+  <section id="lehrplan">
+    <div class="section-title">
+      <div class="icon">📚</div>
+      <h2>Lehrplanbezug</h2>
+    </div>
+
+    <p style="margin-bottom:16px;">Die Einheit ist besonders für die <strong>10. Klasse</strong> geeignet und deckt den Lehrplanbereich <em>Freizeit &amp; Umwelt</em> ab (z. B. freizeitorientierte Sportarten).</p>
+
+    <div class="lehrplan-item">
+      „… erweitern ihre Erfahrungen in alternativen Spielen und sammeln so auch weitere Anregungen und Fertigkeiten für ihre Freizeit"
+    </div>
+    <div class="lehrplan-item">
+      „… zeigen Kreativität bei der Ballbeherrschung"
+    </div>
+    <div class="lehrplan-item">
+      „… setzen ihre Kenntnisse über Technik, Taktik in der Praxis selbständig um"
+    </div>
+
+    <div class="app-card" style="margin-top:28px;">
+      <div class="app-icon">📱</div>
+      <div>
+        <h3>Streetracket App</h3>
+        <p>Ergänzende App-Unterstützung für Streetracket — verfügbar im Apple App Store und Google Play Store. QR-Codes in den Begleitmaterialien.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p><strong>Rückschlagspiele – Fachbetreuung Sport FS 2026</strong></p>
+  <p style="margin-top:6px;">Erstellt auf Basis der Fortbildungsmaterialien (April 2025) · Spikeball, Streetracket, Square</p>
+</footer>
+
+</body>
+</html>
